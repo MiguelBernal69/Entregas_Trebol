@@ -303,6 +303,15 @@ function ReportContent({ report }: { report: any }) {
   const stockCategories = Object.keys(stockGrouped).sort()
   const totalStockGeneral = stockEnCamioneta.reduce((s: number, item: any) => s + Number(item.cantidad || 0), 0)
 
+  // Si un reporte cerrado antiguo no trae dineroPorTipo, lo calculamos desde productosVendidos
+  const dineroPorTipoList: { category: string; recaudado: number; pendiente: number; esperado: number }[] =
+    Array.isArray(resumen.dineroPorTipo) && resumen.dineroPorTipo.length > 0
+      ? resumen.dineroPorTipo
+      : vendidosCategories.map(cat => {
+          const monto = vendidosGrouped[cat].reduce((s: number, p: any) => s + Number(p.monto || 0), 0)
+          return { category: cat, recaudado: monto, pendiente: 0, esperado: monto }
+        })
+
   return (
     <div className="space-y-6">
       {/* Resumen */}
@@ -327,8 +336,8 @@ function ReportContent({ report }: { report: any }) {
         </div>
       </div>
 
-      {/* Resumen por tipo de producto (visible siempre, en curso y al finalizar) */}
-      {((Array.isArray(resumen.dineroPorTipo) && resumen.dineroPorTipo.length > 0) ||
+      {/* Resumen por tipo de producto (visible siempre, en curso y cerrados) */}
+      {(dineroPorTipoList.length > 0 ||
         ((resumen.pedidosPendientes ?? 0) > 0 && resumen.totalEsperado !== undefined)) && (
         <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -355,9 +364,9 @@ function ReportContent({ report }: { report: any }) {
             </div>
           </div>
 
-          {Array.isArray(resumen.dineroPorTipo) && resumen.dineroPorTipo.length > 0 && (
+          {dineroPorTipoList.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-2 border-t border-slate-200">
-              {resumen.dineroPorTipo.map((d: any) => (
+              {dineroPorTipoList.map((d: any) => (
                 <div key={d.category} className="bg-white border border-slate-200 rounded-lg px-3 py-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-indigo-700">{d.category}</span>
