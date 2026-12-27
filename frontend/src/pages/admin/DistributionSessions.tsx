@@ -270,8 +270,6 @@ export default function DistributionSessions() {
 
 // Componente que muestra el contenido del reporte
 function ReportContent({ report }: { report: any }) {
-  const [selectedCategory, setSelectedCategory] = useState<string>('Todos')
-
   if (!report) {
     return <p className="text-center text-gray-400 py-8">No hay datos de reporte disponibles</p>
   }
@@ -280,152 +278,43 @@ function ReportContent({ report }: { report: any }) {
   const productosVendidos = report.productosVendidos || []
   const stockEnCamioneta = report.stockEnCamioneta || []
 
-  // Extraer categorías únicas presentes en este reporte
-  const categories = Array.from(
-    new Set([
-      ...productosVendidos.map((p: any) => p.category || 'General'),
-      ...stockEnCamioneta.map((s: any) => s.category || 'General'),
-    ])
-  ).sort()
-
-  const filteredVendidos =
-    selectedCategory === 'Todos'
-      ? productosVendidos
-      : productosVendidos.filter((p: any) => (p.category || 'General') === selectedCategory)
-
-  const filteredStock =
-    selectedCategory === 'Todos'
-      ? stockEnCamioneta
-      : stockEnCamioneta.filter((s: any) => (s.category || 'General') === selectedCategory)
-
-  const totalMontoFiltrado = filteredVendidos.reduce((sum: number, p: any) => sum + Number(p.monto || 0), 0)
-  const totalEntregadoFiltrado = filteredVendidos.reduce((sum: number, p: any) => sum + Number(p.cantidadEntregada || 0), 0)
-  const totalDevueltoFiltrado = filteredVendidos.reduce((sum: number, p: any) => sum + Number(p.cantidadDevuelta || 0), 0)
-  const totalStockFiltrado = filteredStock.reduce((sum: number, s: any) => sum + Number(s.cantidad || 0), 0)
-
-  // Resumen agrupado por categoría (para ver cuánto entregar por cada tipo de producto)
-  const categorySummary = categories.map(cat => {
-    const itemsCat = productosVendidos.filter((p: any) => (p.category || 'General') === cat)
-    const stockCat = stockEnCamioneta.filter((s: any) => (s.category || 'General') === cat)
-    return {
-      category: cat,
-      monto: itemsCat.reduce((sum: number, p: any) => sum + Number(p.monto || 0), 0),
-      entregado: itemsCat.reduce((sum: number, p: any) => sum + Number(p.cantidadEntregada || 0), 0),
-      devuelto: itemsCat.reduce((sum: number, p: any) => sum + Number(p.cantidadDevuelta || 0), 0),
-      enCamioneta: stockCat.reduce((sum: number, s: any) => sum + Number(s.cantidad || 0), 0),
-    }
-  })
+  // Agrupar Stock Físico en Camioneta por tipo/categoría de producto
+  const stockGrouped = stockEnCamioneta.reduce((acc: Record<string, any[]>, item: any) => {
+    const cat = item.category || 'General'
+    if (!acc[cat]) acc[cat] = []
+    acc[cat].push(item)
+    return acc
+  }, {})
+  const stockCategories = Object.keys(stockGrouped).sort()
 
   return (
     <div className="space-y-6">
-      {/* Filtro por Tipo de Producto */}
-      {categories.length > 0 && (
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-600">Filtrar por tipo de producto:</span>
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={() => setSelectedCategory('Todos')}
-                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                  selectedCategory === 'Todos'
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-100'
-                }`}
-              >
-                Todos
-              </button>
-              {categories.map(cat => (
-                <button
-                  type="button"
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                    selectedCategory === cat
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-100'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Totales rápidos por categoría cuando hay más de 1 tipo */}
-          {categories.length > 1 && selectedCategory === 'Todos' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-200">
-              {categorySummary.map(cs => (
-                <button
-                  type="button"
-                  key={cs.category}
-                  onClick={() => setSelectedCategory(cs.category)}
-                  className="text-left bg-white hover:bg-indigo-50/50 border border-slate-200 rounded-lg p-2.5 transition-colors"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-indigo-700">{cs.category}</span>
-                    <span className="text-sm font-bold text-green-700">Bs. {cs.monto.toFixed(2)}</span>
-                  </div>
-                  <div className="text-[11px] text-gray-500 mt-1 flex gap-3">
-                    <span>Entregado: <strong>{cs.entregado}</strong></span>
-                    <span>En camioneta: <strong>{cs.enCamioneta}</strong></span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
       {/* Resumen */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-center">
           <div className="text-2xl font-bold text-green-700">
-            Bs. {(selectedCategory === 'Todos' ? (resumen.totalRecaudado ?? 0) : totalMontoFiltrado).toFixed(2)}
+            Bs. {(resumen.totalRecaudado ?? 0).toFixed(2)}
           </div>
-          <div className="text-xs text-green-600 mt-1">
-            {selectedCategory === 'Todos' ? 'Dinero recaudado' : `Total ${selectedCategory}`}
-          </div>
+          <div className="text-xs text-green-600 mt-1">Dinero recaudado</div>
         </div>
-        {selectedCategory === 'Todos' ? (
-          <>
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-center">
-              <div className="text-2xl font-bold text-blue-700">{resumen.puntosEntregados ?? 0}</div>
-              <div className="text-xs text-blue-600 mt-1">Puntos entregados</div>
-            </div>
-            <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 text-center">
-              <div className="text-2xl font-bold text-orange-700">{resumen.pedidosPendientes ?? 0}</div>
-              <div className="text-xs text-orange-600 mt-1">Pendientes</div>
-            </div>
-            <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 text-center">
-              <div className="text-2xl font-bold text-purple-700">{resumen.totalPedidos ?? 0}</div>
-              <div className="text-xs text-purple-600 mt-1">Total pedidos</div>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-center">
-              <div className="text-2xl font-bold text-blue-700">{totalEntregadoFiltrado}</div>
-              <div className="text-xs text-blue-600 mt-1">Unidades entregadas</div>
-            </div>
-            <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 text-center">
-              <div className="text-2xl font-bold text-orange-700">{totalDevueltoFiltrado}</div>
-              <div className="text-xs text-orange-600 mt-1">Devueltas</div>
-            </div>
-            <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 text-center">
-              <div className="text-2xl font-bold text-purple-700">{totalStockFiltrado}</div>
-              <div className="text-xs text-purple-600 mt-1">En camioneta</div>
-            </div>
-          </>
-        )}
+        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-center">
+          <div className="text-2xl font-bold text-blue-700">{resumen.puntosEntregados ?? 0}</div>
+          <div className="text-xs text-blue-600 mt-1">Puntos entregados</div>
+        </div>
+        <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 text-center">
+          <div className="text-2xl font-bold text-orange-700">{resumen.pedidosPendientes ?? 0}</div>
+          <div className="text-xs text-orange-600 mt-1">Pendientes</div>
+        </div>
+        <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 text-center">
+          <div className="text-2xl font-bold text-purple-700">{resumen.totalPedidos ?? 0}</div>
+          <div className="text-xs text-purple-600 mt-1">Total pedidos</div>
+        </div>
       </div>
 
       {/* Tabla de productos vendidos */}
-      {filteredVendidos.length > 0 && (
+      {productosVendidos.length > 0 && (
         <div>
-          <h3 className="font-semibold text-gray-800 mb-3">
-            Productos Vendidos {selectedCategory !== 'Todos' ? `— ${selectedCategory}` : ''}
-          </h3>
+          <h3 className="font-semibold text-gray-800 mb-3">Productos Vendidos</h3>
           <table className="w-full text-sm">
             <thead className="bg-gray-50">
               <tr>
@@ -437,14 +326,9 @@ function ReportContent({ report }: { report: any }) {
               </tr>
             </thead>
             <tbody className="divide-y">
-              {filteredVendidos.map((p: any, i: number) => (
+              {productosVendidos.map((p: any, i: number) => (
                 <tr key={i}>
-                  <td className="px-3 py-2 font-medium text-gray-800">
-                    <div>{p.name}</div>
-                    {selectedCategory === 'Todos' && p.category && (
-                      <span className="text-[11px] text-indigo-600 font-normal">{p.category}</span>
-                    )}
-                  </td>
+                  <td className="px-3 py-2 font-medium text-gray-800">{p.name}</td>
                   <td className="px-3 py-2 text-center">{p.cantidadPedida}</td>
                   <td className="px-3 py-2 text-center text-green-600 font-medium">{p.cantidadEntregada}</td>
                   <td className="px-3 py-2 text-center">
@@ -458,38 +342,37 @@ function ReportContent({ report }: { report: any }) {
                 </tr>
               ))}
             </tbody>
-            <tfoot>
-              <tr className="bg-gray-50 font-bold border-t">
-                <td className="px-3 py-2 text-gray-700">Total {selectedCategory !== 'Todos' ? selectedCategory : ''}</td>
-                <td className="px-3 py-2 text-center">{filteredVendidos.reduce((s: number, p: any) => s + Number(p.cantidadPedida || 0), 0)}</td>
-                <td className="px-3 py-2 text-center text-green-700">{totalEntregadoFiltrado}</td>
-                <td className="px-3 py-2 text-center text-orange-700">{totalDevueltoFiltrado}</td>
-                <td className="px-3 py-2 text-right text-gray-900">Bs. {totalMontoFiltrado.toFixed(2)}</td>
-              </tr>
-            </tfoot>
           </table>
         </div>
       )}
 
-      {/* Stock en camioneta */}
-      {filteredStock.length > 0 && (
+      {/* Stock en camioneta separado por tipo de producto */}
+      {stockEnCamioneta.length > 0 && (
         <div>
-          <h3 className="font-semibold text-gray-800 mb-1">
-            Stock Físico en Camioneta {selectedCategory !== 'Todos' ? `— ${selectedCategory}` : ''}
-          </h3>
+          <h3 className="font-semibold text-gray-800 mb-1">Stock Físico en Camioneta</h3>
           <p className="text-xs text-gray-500 mb-3">Mercadería pendiente por entregar o devuelta por clientes</p>
-          <div className="grid grid-cols-2 gap-2">
-            {filteredStock.map((s: any, i: number) => (
-              <div key={i} className="bg-orange-50 border border-orange-100 rounded-lg p-3 flex justify-between items-center">
-                <div>
-                  <span className="text-sm font-medium text-gray-700">{s.name}</span>
-                  {selectedCategory === 'Todos' && s.category && (
-                    <div className="text-[11px] text-indigo-600">{s.category}</div>
-                  )}
+          <div className="space-y-4">
+            {stockCategories.map(cat => {
+              const items = stockGrouped[cat]
+              const totalCat = items.reduce((sum: number, s: any) => sum + Number(s.cantidad || 0), 0)
+              return (
+                <div key={cat}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-gray-600">{cat}</span>
+                    <div className="flex-1 border-t border-gray-200" />
+                    <span className="text-xs font-semibold text-orange-600">Total: x{totalCat}</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {items.map((s: any, i: number) => (
+                      <div key={i} className="bg-orange-50 border border-orange-100 rounded-lg p-3 flex justify-between items-center">
+                        <span className="text-sm font-medium text-gray-700">{s.name}</span>
+                        <span className="text-sm font-bold text-orange-600">x{s.cantidad}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <span className="text-sm font-bold text-orange-600">x{s.cantidad}</span>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </div>
       )}
