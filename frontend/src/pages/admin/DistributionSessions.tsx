@@ -385,13 +385,35 @@ function ReportContent({ report }: { report: any }) {
               )
             })}
             <tfoot>
-              <tr className="bg-gray-100 font-bold border-t-2 border-gray-300 text-gray-900">
-                <td className="px-3 py-2.5">Total General</td>
-                <td className="px-3 py-2.5 text-center">{totalVendidoPedido}</td>
-                <td className="px-3 py-2.5 text-center text-green-700">{totalVendidoEntregado}</td>
-                <td className="px-3 py-2.5 text-center text-orange-700">{totalVendidoDevuelto}</td>
-                <td className="px-3 py-2.5 text-right">Bs. {totalVendidoMonto.toFixed(2)}</td>
-              </tr>
+              {Math.abs(totalVendidoMonto - (resumen.totalRecaudado ?? totalVendidoMonto)) > 0.01 ? (
+                <>
+                  <tr className="bg-gray-50 font-semibold border-t-2 border-gray-300 text-gray-700">
+                    <td className="px-3 py-2">Total Productos (sin desc.)</td>
+                    <td className="px-3 py-2 text-center">{totalVendidoPedido}</td>
+                    <td className="px-3 py-2 text-center text-green-700">{totalVendidoEntregado}</td>
+                    <td className="px-3 py-2 text-center text-orange-700">{totalVendidoDevuelto}</td>
+                    <td className="px-3 py-2 text-right">Bs. {totalVendidoMonto.toFixed(2)}</td>
+                  </tr>
+                  <tr className="bg-amber-50/70 text-amber-800 text-xs font-medium">
+                    <td colSpan={4} className="px-3 py-1.5 text-right">Descuentos aplicados en pedidos</td>
+                    <td className="px-3 py-1.5 text-right">
+                      - Bs. {(totalVendidoMonto - (resumen.totalRecaudado ?? totalVendidoMonto)).toFixed(2)}
+                    </td>
+                  </tr>
+                  <tr className="bg-green-50 font-bold border-t border-green-200 text-green-900">
+                    <td colSpan={4} className="px-3 py-2.5 text-right">Total Neto Recaudado</td>
+                    <td className="px-3 py-2.5 text-right">Bs. {(resumen.totalRecaudado ?? 0).toFixed(2)}</td>
+                  </tr>
+                </>
+              ) : (
+                <tr className="bg-gray-100 font-bold border-t-2 border-gray-300 text-gray-900">
+                  <td className="px-3 py-2.5">Total General</td>
+                  <td className="px-3 py-2.5 text-center">{totalVendidoPedido}</td>
+                  <td className="px-3 py-2.5 text-center text-green-700">{totalVendidoEntregado}</td>
+                  <td className="px-3 py-2.5 text-center text-orange-700">{totalVendidoDevuelto}</td>
+                  <td className="px-3 py-2.5 text-right">Bs. {totalVendidoMonto.toFixed(2)}</td>
+                </tr>
+              )}
             </tfoot>
           </table>
         </div>
