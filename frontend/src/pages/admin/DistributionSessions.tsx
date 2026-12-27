@@ -329,18 +329,37 @@ function ReportContent({ report }: { report: any }) {
 
       {/* Total estimado a traer cuando la jornada está en curso con pedidos pendientes */}
       {(resumen.pedidosPendientes ?? 0) > 0 && resumen.totalEsperado !== undefined && (
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div className="text-xs font-semibold text-slate-700">
-              Total estimado a traer en ruta (si entrega todo lo pendiente)
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-xs font-semibold text-slate-700">
+                Total estimado a traer en ruta (si entrega todo lo pendiente)
+              </div>
+              <div className="text-[11px] text-slate-500 mt-0.5">
+                Ya recaudado: <strong>Bs. {(resumen.totalRecaudado ?? 0).toFixed(2)}</strong> + Por cobrar pendiente: <strong>Bs. {(resumen.totalPendienteCobro ?? 0).toFixed(2)}</strong>
+              </div>
             </div>
-            <div className="text-[11px] text-slate-500 mt-0.5">
-              Ya recaudado: <strong>Bs. {(resumen.totalRecaudado ?? 0).toFixed(2)}</strong> + Por cobrar pendiente: <strong>Bs. {(resumen.totalPendienteCobro ?? 0).toFixed(2)}</strong>
+            <div className="text-xl font-bold text-slate-900">
+              Bs. {resumen.totalEsperado.toFixed(2)}
             </div>
           </div>
-          <div className="text-xl font-bold text-slate-900">
-            Bs. {resumen.totalEsperado.toFixed(2)}
-          </div>
+
+          {Array.isArray(resumen.dineroPorTipo) && resumen.dineroPorTipo.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-2 border-t border-slate-200">
+              {resumen.dineroPorTipo.map((d: any) => (
+                <div key={d.category} className="bg-white border border-slate-200 rounded-lg px-3 py-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-indigo-700">{d.category}</span>
+                    <span className="text-sm font-bold text-slate-800">Bs. {Number(d.esperado || 0).toFixed(2)}</span>
+                  </div>
+                  <div className="text-[11px] text-slate-500 mt-0.5 flex justify-between">
+                    <span>Cobrado: Bs. {Number(d.recaudado || 0).toFixed(2)}</span>
+                    <span>Pend: Bs. {Number(d.pendiente || 0).toFixed(2)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
