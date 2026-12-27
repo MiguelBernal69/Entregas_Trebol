@@ -278,6 +278,21 @@ function ReportContent({ report }: { report: any }) {
   const productosVendidos = report.productosVendidos || []
   const stockEnCamioneta = report.stockEnCamioneta || []
 
+  // Agrupar Productos Vendidos por tipo/categoría
+  const vendidosGrouped = productosVendidos.reduce((acc: Record<string, any[]>, item: any) => {
+    const cat = item.category || 'General'
+    if (!acc[cat]) acc[cat] = []
+    acc[cat].push(item)
+    return acc
+  }, {})
+  const vendidosCategories = Object.keys(vendidosGrouped).sort()
+  const showVendidosSubtotals = vendidosCategories.length > 1
+
+  const totalVendidoPedido = productosVendidos.reduce((s: number, p: any) => s + Number(p.cantidadPedida || 0), 0)
+  const totalVendidoEntregado = productosVendidos.reduce((s: number, p: any) => s + Number(p.cantidadEntregada || 0), 0)
+  const totalVendidoDevuelto = productosVendidos.reduce((s: number, p: any) => s + Number(p.cantidadDevuelta || 0), 0)
+  const totalVendidoMonto = productosVendidos.reduce((s: number, p: any) => s + Number(p.monto || 0), 0)
+
   // Agrupar Stock Físico en Camioneta por tipo/categoría de producto
   const stockGrouped = stockEnCamioneta.reduce((acc: Record<string, any[]>, item: any) => {
     const cat = item.category || 'General'
@@ -286,6 +301,7 @@ function ReportContent({ report }: { report: any }) {
     return acc
   }, {})
   const stockCategories = Object.keys(stockGrouped).sort()
+  const totalStockGeneral = stockEnCamioneta.reduce((s: number, item: any) => s + Number(item.cantidad || 0), 0)
 
   return (
     <div className="space-y-6">
@@ -325,23 +341,58 @@ function ReportContent({ report }: { report: any }) {
                 <th className="text-right px-3 py-2 text-gray-600 font-medium">Monto</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
-              {productosVendidos.map((p: any, i: number) => (
-                <tr key={i}>
-                  <td className="px-3 py-2 font-medium text-gray-800">{p.name}</td>
-                  <td className="px-3 py-2 text-center">{p.cantidadPedida}</td>
-                  <td className="px-3 py-2 text-center text-green-600 font-medium">{p.cantidadEntregada}</td>
-                  <td className="px-3 py-2 text-center">
-                    {p.cantidadDevuelta > 0 ? (
-                      <span className="text-orange-600 font-medium">{p.cantidadDevuelta}</span>
-                    ) : (
-                      <span className="text-gray-400">0</span>
-                    )}
-                  </td>
-                  <td className="px-3 py-2 text-right font-medium">Bs. {p.monto.toFixed(2)}</td>
-                </tr>
-              ))}
-            </tbody>
+            {vendidosCategories.map(cat => {
+              const items = vendidosGrouped[cat]
+              const subPedido = items.reduce((s: number, p: any) => s + Number(p.cantidadPedida || 0), 0)
+              const subEntregado = items.reduce((s: number, p: any) => s + Number(p.cantidadEntregada || 0), 0)
+              const subDevuelto = items.reduce((s: number, p: any) => s + Number(p.cantidadDevuelta || 0), 0)
+              const subMonto = items.reduce((s: number, p: any) => s + Number(p.monto || 0), 0)
+
+              return (
+                <tbody key={cat} className="divide-y">
+                  {showVendidosSubtotals && (
+                    <tr className="bg-slate-100/80 border-t border-slate-200">
+                      <td colSpan={5} className="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">
+                        {cat}
+                      </td>
+                    </tr>
+                  )}
+                  {items.map((p: any, i: number) => (
+                    <tr key={i}>
+                      <td className="px-3 py-2 font-medium text-gray-800">{p.name}</td>
+                      <td className="px-3 py-2 text-center">{p.cantidadPedida}</td>
+                      <td className="px-3 py-2 text-center text-green-600 font-medium">{p.cantidadEntregada}</td>
+                      <td className="px-3 py-2 text-center">
+                        {p.cantidadDevuelta > 0 ? (
+                          <span className="text-orange-600 font-medium">{p.cantidadDevuelta}</span>
+                        ) : (
+                          <span className="text-gray-400">0</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2 text-right font-medium">Bs. {p.monto.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                  {showVendidosSubtotals && (
+                    <tr className="bg-slate-50 font-semibold text-gray-700 border-b border-slate-200">
+                      <td className="px-3 py-2 text-xs">Total {cat}</td>
+                      <td className="px-3 py-2 text-center">{subPedido}</td>
+                      <td className="px-3 py-2 text-center text-green-700">{subEntregado}</td>
+                      <td className="px-3 py-2 text-center text-orange-700">{subDevuelto}</td>
+                      <td className="px-3 py-2 text-right">Bs. {subMonto.toFixed(2)}</td>
+                    </tr>
+                  )}
+                </tbody>
+              )
+            })}
+            <tfoot>
+              <tr className="bg-gray-100 font-bold border-t-2 border-gray-300 text-gray-900">
+                <td className="px-3 py-2.5">Total General</td>
+                <td className="px-3 py-2.5 text-center">{totalVendidoPedido}</td>
+                <td className="px-3 py-2.5 text-center text-green-700">{totalVendidoEntregado}</td>
+                <td className="px-3 py-2.5 text-center text-orange-700">{totalVendidoDevuelto}</td>
+                <td className="px-3 py-2.5 text-right">Bs. {totalVendidoMonto.toFixed(2)}</td>
+              </tr>
+            </tfoot>
           </table>
         </div>
       )}
@@ -349,7 +400,12 @@ function ReportContent({ report }: { report: any }) {
       {/* Stock en camioneta separado por tipo de producto */}
       {stockEnCamioneta.length > 0 && (
         <div>
-          <h3 className="font-semibold text-gray-800 mb-1">Stock Físico en Camioneta</h3>
+          <div className="flex items-center justify-between mb-1">
+            <h3 className="font-semibold text-gray-800">Stock Físico en Camioneta</h3>
+            <span className="text-xs font-bold text-orange-700 bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-full">
+              Total General: x{totalStockGeneral}
+            </span>
+          </div>
           <p className="text-xs text-gray-500 mb-3">Mercadería pendiente por entregar o devuelta por clientes</p>
           <div className="space-y-4">
             {stockCategories.map(cat => {
