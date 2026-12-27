@@ -93,7 +93,6 @@ export const getSessionReport = async (distributorId: number) => {
                 .reduce((sum, i) => sum + (i.deliveredQuantity ?? i.quantity) * i.unitPrice, 0)
             const orderNetoRecaudado = Math.max(0, orderSubtotalEntregado - (order.discount || 0))
             totalRecaudado += orderNetoRecaudado
-            const ratioEntregado = orderSubtotalEntregado > 0 ? orderNetoRecaudado / orderSubtotalEntregado : 1
 
             for (const item of order.items) {
                 const isBoni = item.isBonification === true
@@ -105,7 +104,7 @@ export const getSessionReport = async (distributorId: number) => {
                 if (!dineroPorTipo[cat]) {
                     dineroPorTipo[cat] = { category: cat, recaudado: 0, pendiente: 0, esperado: 0 }
                 }
-                dineroPorTipo[cat].recaudado += monto * ratioEntregado
+                dineroPorTipo[cat].recaudado += monto
 
                 // Mantener identificador separado para bonificaciones para no mezclar unidades pagadas con regalos
                 const key = isBoni ? `[BONIF] ${item.product.name}` : item.product.name
@@ -148,9 +147,7 @@ export const getSessionReport = async (distributorId: number) => {
             const orderSubtotalPendiente = order.items
                 .filter(i => !i.isBonification)
                 .reduce((sum, i) => sum + i.quantity * i.unitPrice, 0)
-            const orderNetoPendiente = Math.max(0, orderSubtotalPendiente - (order.discount || 0))
-            totalPendienteCobro += orderNetoPendiente
-            const ratioPendiente = orderSubtotalPendiente > 0 ? orderNetoPendiente / orderSubtotalPendiente : 1
+            totalPendienteCobro += orderSubtotalPendiente
 
             for (const item of order.items) {
                 const isBoni = item.isBonification === true
@@ -159,7 +156,7 @@ export const getSessionReport = async (distributorId: number) => {
                     dineroPorTipo[cat] = { category: cat, recaudado: 0, pendiente: 0, esperado: 0 }
                 }
                 if (!isBoni) {
-                    dineroPorTipo[cat].pendiente += (item.quantity * item.unitPrice) * ratioPendiente
+                    dineroPorTipo[cat].pendiente += item.quantity * item.unitPrice
                 }
                 const truckKey = isBoni ? `[BONIF] ${item.product.name}` : item.product.name
                 const truckDisplayName = isBoni ? `🎁 ${item.product.name} (Bonificación)` : item.product.name
@@ -179,7 +176,6 @@ export const getSessionReport = async (distributorId: number) => {
 
     totalRecaudado = Math.round(totalRecaudado * 100) / 100
     totalPendienteCobro = Math.round(totalPendienteCobro * 100) / 100
-    const totalEsperado = Math.round((totalRecaudado + totalPendienteCobro) * 100) / 100
     const dineroPorTipoList = Object.values(dineroPorTipo)
         .map(d => ({
             category: d.category,
@@ -188,6 +184,7 @@ export const getSessionReport = async (distributorId: number) => {
             esperado: Math.round((d.recaudado + d.pendiente) * 100) / 100
         }))
         .sort((a, b) => a.category.localeCompare(b.category))
+    const totalEsperado = Math.round(dineroPorTipoList.reduce((s, d) => s + d.esperado, 0) * 100) / 100
 
     return {
         session: {

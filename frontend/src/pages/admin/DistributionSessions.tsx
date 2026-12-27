@@ -333,10 +333,10 @@ function ReportContent({ report }: { report: any }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="text-xs font-semibold text-slate-700">
-                Total estimado a traer en ruta (si entrega todo lo pendiente)
+                Total valor de carga en ruta (sin descuentos)
               </div>
               <div className="text-[11px] text-slate-500 mt-0.5">
-                Ya recaudado: <strong>Bs. {(resumen.totalRecaudado ?? 0).toFixed(2)}</strong> + Por cobrar pendiente: <strong>Bs. {(resumen.totalPendienteCobro ?? 0).toFixed(2)}</strong>
+                Entregado (sin desc.): <strong>Bs. {(resumen.totalEsperado - (resumen.totalPendienteCobro ?? 0)).toFixed(2)}</strong> + Pendiente: <strong>Bs. {(resumen.totalPendienteCobro ?? 0).toFixed(2)}</strong>
               </div>
             </div>
             <div className="text-xl font-bold text-slate-900">
