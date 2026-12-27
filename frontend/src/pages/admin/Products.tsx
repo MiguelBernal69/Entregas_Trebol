@@ -9,12 +9,20 @@ export default function AdminProducts() {
   const [showModal, setShowModal] = useState(false)
   const [editing, setEditing] = useState<Product | null>(null)
   const [form, setForm] = useState({ name: '', description: '', category: '', price: '', unit: '' })
+  const [customCategories, setCustomCategories] = useState<string[]>([])
+  const [creatingCategory, setCreatingCategory] = useState(false)
+  const [newCategoryName, setNewCategoryName] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
-  const existingCategories = Array.from(
-    new Set(products.map(p => p.category).filter((c): c is string => Boolean(c && c.trim())))
-  ).sort()
+  const categoryOptions = Array.from(
+    new Set([
+      'Producto A',
+      'Producto B',
+      ...customCategories,
+      ...products.map(p => p.category).filter((c): c is string => Boolean(c && c.trim())),
+    ])
+  ).sort((a, b) => a.localeCompare(b))
 
   const fetchProducts = async () => {
     try {
@@ -32,6 +40,8 @@ export default function AdminProducts() {
   const openCreate = () => {
     setEditing(null)
     setForm({ name: '', description: '', category: '', price: '', unit: '' })
+    setCreatingCategory(false)
+    setNewCategoryName('')
     setError('')
     setShowModal(true)
   }
@@ -45,8 +55,33 @@ export default function AdminProducts() {
       price: product.price.toString(),
       unit: product.unit,
     })
+    setCreatingCategory(false)
+    setNewCategoryName('')
     setError('')
     setShowModal(true)
+  }
+
+  const handleQuickCategoryChange = async (product: Product, value: string) => {
+    if (value === '__new__') {
+      const name = window.prompt('Escribe el nombre del nuevo tipo de producto (ej: Producto C, Papas, Aseo):')
+      const trimmed = name?.trim()
+      if (!trimmed) return
+      setCustomCategories(prev => (prev.includes(trimmed) ? prev : [...prev, trimmed]))
+      try {
+        await updateProduct(product.id, { category: trimmed })
+        fetchProducts()
+      } catch (err: any) {
+        alert(err.response?.data?.message || 'Error al cambiar el tipo')
+      }
+      return
+    }
+
+    try {
+      await updateProduct(product.id, { category: value || null })
+      fetchProducts()
+    } catch (err: any) {
+      alert(err.response?.data?.message || 'Error al cambiar el tipo')
+    }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -127,13 +162,21 @@ export default function AdminProducts() {
                   <tr key={product.id} className="hover:bg-gray-50">
                     <td className="px-5 py-4 font-medium text-gray-800">{product.name}</td>
                     <td className="px-5 py-4">
-                      {product.category ? (
-                        <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
-                          {product.category}
-                        </span>
-                      ) : (
-                        <span className="text-xs text-gray-400">General</span>
-                      )}
+                      <select
+                        value={product.category ?? ''}
+                        onChange={e => handleQuickCategoryChange(product, e.target.value)}
+                        className={`text-xs font-medium px-2.5 py-1.5 rounded-lg border cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                          product.category
+                            ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                            : 'bg-gray-50 text-gray-500 border-gray-200'
+                        }`}
+                      >
+                        <option value="">General (Sin tipo)</option>
+                        {categoryOptions.map(cat => (
+                          <option key={cat} value={cat}>{cat}</option>
+                        ))}
+                        <option value="__new__">+ Crear nuevo tipo...</option>
+                      </select>
                     </td>
                     <td className="px-5 py-4 text-gray-500">{product.description ?? '—'}</td>
                     <td className="px-5 py-4 text-gray-800">Bs. {product.price.toFixed(2)}</td>
@@ -185,21 +228,60 @@ export default function AdminProducts() {
               <Field label="Nombre" value={form.name} onChange={v => setForm({ ...form, name: v })} required />
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Tipo / Categoría (opcional, ej: Papas, Aseo)
+                  Tipo de producto
                 </label>
-                <input
-                  type="text"
-                  list="product-categories"
-                  value={form.category}
-                  onChange={e => setForm({ ...form, category: e.target.value })}
-                  placeholder="Ej: Papas, Aseo..."
-                  className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <datalist id="product-categories">
-                  {Array.from(new Set(['Papas', 'Aseo', ...existingCategories])).map(cat => (
-                    <option key={cat} value={cat} />
-                  ))}
-                </datalist>
+                {!creatingCategory ? (
+                  <select
+                    value={form.category}
+                    onChange={e => {
+                      if (e.target.value === '__new__') {
+                        setCreatingCategory(true)
+                        setNewCategoryName('')
+                      } else {
+                        setForm({ ...form, category: e.target.value })
+                      }
+                    }}
+                    className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">General (Sin tipo)</option>
+                    {categoryOptions.map(cat => (
+                      <option key={cat} value={cat}>{cat}</option>
+                    ))}
+                    <option value="__new__">+ Crear nuevo tipo...</option>
+                  </select>
+                ) : (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={newCategoryName}
+                      onChange={e => setNewCategoryName(e.target.value)}
+                      placeholder="Ej: Producto C, Bebidas..."
+                      autoFocus
+                      className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const trimmed = newCategoryName.trim()
+                        if (trimmed) {
+                          setCustomCategories(prev => (prev.includes(trimmed) ? prev : [...prev, trimmed]))
+                          setForm({ ...form, category: trimmed })
+                        }
+                        setCreatingCategory(false)
+                      }}
+                      className="px-3 py-2 bg-indigo-600 text-white text-xs font-medium rounded-lg hover:bg-indigo-700"
+                    >
+                      Agregar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCreatingCategory(false)}
+                      className="px-3 py-2 border border-gray-300 text-gray-600 text-xs font-medium rounded-lg hover:bg-gray-50"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                )}
               </div>
               <Field label="Descripción (opcional)" value={form.description} onChange={v => setForm({ ...form, description: v })} />
               <Field label="Precio (Bs.)" type="number" value={form.price} onChange={v => setForm({ ...form, price: v })} required />
