@@ -95,7 +95,7 @@ export const getOne = async (req: AuthRequest, res: Response) => {
 
 export const create = async (req: AuthRequest, res: Response) => {
   try {
-    const { name, description, price, unit } = req.body
+    const { name, description, category, price, unit } = req.body
 
     if (!name || !price || !unit) {
       res.status(400).json({ message: 'name, price y unit son requeridos' })
@@ -105,6 +105,7 @@ export const create = async (req: AuthRequest, res: Response) => {
     const product = await service.createProduct({
       name,
       description,
+      category,
       price: Number(price),
       unit
     })

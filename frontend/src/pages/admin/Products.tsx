@@ -8,9 +8,13 @@ export default function AdminProducts() {
   const [loading, setLoading] = useState(true)
   const [showModal, setShowModal] = useState(false)
   const [editing, setEditing] = useState<Product | null>(null)
-  const [form, setForm] = useState({ name: '', description: '', price: '', unit: '' })
+  const [form, setForm] = useState({ name: '', description: '', category: '', price: '', unit: '' })
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+
+  const existingCategories = Array.from(
+    new Set(products.map(p => p.category).filter((c): c is string => Boolean(c && c.trim())))
+  ).sort()
 
   const fetchProducts = async () => {
     try {
@@ -27,7 +31,7 @@ export default function AdminProducts() {
 
   const openCreate = () => {
     setEditing(null)
-    setForm({ name: '', description: '', price: '', unit: '' })
+    setForm({ name: '', description: '', category: '', price: '', unit: '' })
     setError('')
     setShowModal(true)
   }
@@ -37,6 +41,7 @@ export default function AdminProducts() {
     setForm({
       name: product.name,
       description: product.description ?? '',
+      category: product.category ?? '',
       price: product.price.toString(),
       unit: product.unit,
     })
@@ -109,6 +114,7 @@ export default function AdminProducts() {
               <thead className="bg-gray-50 border-b">
                 <tr>
                   <th className="text-left px-5 py-3 text-gray-600 font-medium">Nombre</th>
+                  <th className="text-left px-5 py-3 text-gray-600 font-medium">Tipo / Categoría</th>
                   <th className="text-left px-5 py-3 text-gray-600 font-medium">Descripción</th>
                   <th className="text-left px-5 py-3 text-gray-600 font-medium">Precio</th>
                   <th className="text-left px-5 py-3 text-gray-600 font-medium">Unidad</th>
@@ -120,6 +126,15 @@ export default function AdminProducts() {
                 {products.map(product => (
                   <tr key={product.id} className="hover:bg-gray-50">
                     <td className="px-5 py-4 font-medium text-gray-800">{product.name}</td>
+                    <td className="px-5 py-4">
+                      {product.category ? (
+                        <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                          {product.category}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-gray-400">General</span>
+                      )}
+                    </td>
                     <td className="px-5 py-4 text-gray-500">{product.description ?? '—'}</td>
                     <td className="px-5 py-4 text-gray-800">Bs. {product.price.toFixed(2)}</td>
                     <td className="px-5 py-4 text-gray-500">{product.unit}</td>
@@ -168,6 +183,24 @@ export default function AdminProducts() {
             </h2>
             <form onSubmit={handleSubmit} className="space-y-4">
               <Field label="Nombre" value={form.name} onChange={v => setForm({ ...form, name: v })} required />
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Tipo / Categoría (opcional, ej: Papas, Aseo)
+                </label>
+                <input
+                  type="text"
+                  list="product-categories"
+                  value={form.category}
+                  onChange={e => setForm({ ...form, category: e.target.value })}
+                  placeholder="Ej: Papas, Aseo..."
+                  className="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <datalist id="product-categories">
+                  {Array.from(new Set(['Papas', 'Aseo', ...existingCategories])).map(cat => (
+                    <option key={cat} value={cat} />
+                  ))}
+                </datalist>
+              </div>
               <Field label="Descripción (opcional)" value={form.description} onChange={v => setForm({ ...form, description: v })} />
               <Field label="Precio (Bs.)" type="number" value={form.price} onChange={v => setForm({ ...form, price: v })} required />
               <Field label="Unidad (ej: bolsa, caja, kg)" value={form.unit} onChange={v => setForm({ ...form, unit: v })} required />

@@ -31,6 +31,7 @@ export const getProductById = async (id: number) => {
 export const createProduct = async (data: {
   name: string
   description?: string
+  category?: string | null
   price: number
   unit: string
 }) => {
@@ -38,13 +39,17 @@ export const createProduct = async (data: {
   if (exists) throw new Error('Ya existe un producto con ese nombre')
 
   return prisma.product.create({
-    data
+    data: {
+      ...data,
+      category: data.category?.trim() || null
+    }
   })
 }
 
 export const updateProduct = async (id: number, data: {
   name?: string
   description?: string
+  category?: string | null
   price?: number
   unit?: string
 }) => {
@@ -53,7 +58,10 @@ export const updateProduct = async (id: number, data: {
 
   return prisma.product.update({
     where: { id },
-    data
+    data: {
+      ...data,
+      ...(data.category !== undefined && { category: data.category?.trim() || null })
+    }
   })
 }
 

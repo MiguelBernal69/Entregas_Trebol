@@ -66,7 +66,7 @@ export const getSessionReport = async (distributorId: number) => {
             client: { select: { id: true, name: true, address: true } },
             items: {
                 include: {
-                    product: { select: { id: true, name: true, unit: true } }
+                    product: { select: { id: true, name: true, unit: true, category: true } }
                 }
             }
         }
@@ -76,8 +76,8 @@ export const getSessionReport = async (distributorId: number) => {
     let totalRecaudado = 0
     let puntosEntregados = 0
     let pedidosPendientes = 0
-    const productosVendidos: Record<string, { name: string; unit: string; cantidadPedida: number; cantidadEntregada: number; cantidadDevuelta: number; monto: number }> = {}
-    const stockEnCamioneta: Record<string, { name: string; unit: string; cantidad: number }> = {}
+    const productosVendidos: Record<string, { name: string; unit: string; category: string; cantidadPedida: number; cantidadEntregada: number; cantidadDevuelta: number; monto: number }> = {}
+    const stockEnCamioneta: Record<string, { name: string; unit: string; category: string; cantidad: number }> = {}
 
     for (const order of orders) {
         const status = order.status
@@ -106,6 +106,7 @@ export const getSessionReport = async (distributorId: number) => {
                     productosVendidos[key] = {
                         name: displayName,
                         unit: item.product.unit,
+                        category: item.product.category || 'General',
                         cantidadPedida: 0,
                         cantidadEntregada: 0,
                         cantidadDevuelta: 0,
@@ -125,6 +126,7 @@ export const getSessionReport = async (distributorId: number) => {
                         stockEnCamioneta[truckKey] = {
                             name: truckName,
                             unit: item.product.unit,
+                            category: item.product.category || 'General',
                             cantidad: 0
                         }
                     }
@@ -143,6 +145,7 @@ export const getSessionReport = async (distributorId: number) => {
                     stockEnCamioneta[truckKey] = {
                         name: truckDisplayName,
                         unit: item.product.unit,
+                        category: item.product.category || 'General',
                         cantidad: 0
                     }
                 }
