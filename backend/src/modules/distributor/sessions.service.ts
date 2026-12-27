@@ -74,6 +74,7 @@ export const getSessionReport = async (distributorId: number) => {
 
     // Métricas
     let totalRecaudado = 0
+    let totalPendienteCobro = 0
     let puntosEntregados = 0
     let pedidosPendientes = 0
     const productosVendidos: Record<string, { name: string; unit: string; category: string; cantidadPedida: number; cantidadEntregada: number; cantidadDevuelta: number; monto: number }> = {}
@@ -136,6 +137,11 @@ export const getSessionReport = async (distributorId: number) => {
         } else if (status === 'asignado') {
             pedidosPendientes++
 
+            const orderSubtotalPendiente = order.items
+                .filter(i => !i.isBonification)
+                .reduce((sum, i) => sum + i.quantity * i.unitPrice, 0)
+            totalPendienteCobro += Math.max(0, orderSubtotalPendiente - (order.discount || 0))
+
             for (const item of order.items) {
                 const isBoni = item.isBonification === true
                 const truckKey = isBoni ? `[BONIF] ${item.product.name}` : item.product.name
@@ -155,6 +161,8 @@ export const getSessionReport = async (distributorId: number) => {
     }
 
     totalRecaudado = Math.round(totalRecaudado * 100) / 100
+    totalPendienteCobro = Math.round(totalPendienteCobro * 100) / 100
+    const totalEsperado = Math.round((totalRecaudado + totalPendienteCobro) * 100) / 100
 
     return {
         session: {
@@ -164,6 +172,8 @@ export const getSessionReport = async (distributorId: number) => {
         },
         resumen: {
             totalRecaudado,
+            totalPendienteCobro,
+            totalEsperado,
             puntosEntregados,
             pedidosPendientes,
             totalPedidos: orders.length
