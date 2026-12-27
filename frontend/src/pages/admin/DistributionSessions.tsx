@@ -327,20 +327,31 @@ function ReportContent({ report }: { report: any }) {
         </div>
       </div>
 
-      {/* Total estimado a traer cuando la jornada está en curso con pedidos pendientes */}
-      {(resumen.pedidosPendientes ?? 0) > 0 && resumen.totalEsperado !== undefined && (
+      {/* Resumen por tipo de producto (visible siempre, en curso y al finalizar) */}
+      {((Array.isArray(resumen.dineroPorTipo) && resumen.dineroPorTipo.length > 0) ||
+        ((resumen.pedidosPendientes ?? 0) > 0 && resumen.totalEsperado !== undefined)) && (
         <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="text-xs font-semibold text-slate-700">
-                Total valor de carga en ruta (sin descuentos)
+                {(resumen.pedidosPendientes ?? 0) > 0
+                  ? 'Total valor de carga en ruta (sin descuentos)'
+                  : 'Total por tipo de producto (sin descuentos)'}
               </div>
               <div className="text-[11px] text-slate-500 mt-0.5">
-                Entregado (sin desc.): <strong>Bs. {(resumen.totalEsperado - (resumen.totalPendienteCobro ?? 0)).toFixed(2)}</strong> + Pendiente: <strong>Bs. {(resumen.totalPendienteCobro ?? 0).toFixed(2)}</strong>
+                {(resumen.pedidosPendientes ?? 0) > 0 ? (
+                  <>
+                    Entregado (sin desc.): <strong>Bs. {((resumen.totalEsperado ?? 0) - (resumen.totalPendienteCobro ?? 0)).toFixed(2)}</strong> + Pendiente: <strong>Bs. {(resumen.totalPendienteCobro ?? 0).toFixed(2)}</strong>
+                  </>
+                ) : (
+                  <>
+                    Total bruto entregado: <strong>Bs. {(resumen.totalEsperado ?? totalVendidoMonto).toFixed(2)}</strong>
+                  </>
+                )}
               </div>
             </div>
             <div className="text-xl font-bold text-slate-900">
-              Bs. {resumen.totalEsperado.toFixed(2)}
+              Bs. {(resumen.totalEsperado ?? totalVendidoMonto).toFixed(2)}
             </div>
           </div>
 
