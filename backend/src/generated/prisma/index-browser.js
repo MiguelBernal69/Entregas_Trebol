@@ -158,6 +158,7 @@ exports.Prisma.ProductScalarFieldEnum = {
   id: 'id',
   name: 'name',
   description: 'description',
+  category: 'category',
   price: 'price',
   unit: 'unit',
   isActive: 'isActive',

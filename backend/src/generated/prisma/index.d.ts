@@ -5853,6 +5853,7 @@ export namespace Prisma {
     id: number | null
     name: string | null
     description: string | null
+    category: string | null
     price: number | null
     unit: string | null
     isActive: boolean | null
@@ -5863,6 +5864,7 @@ export namespace Prisma {
     id: number | null
     name: string | null
     description: string | null
+    category: string | null
     price: number | null
     unit: string | null
     isActive: boolean | null
@@ -5873,6 +5875,7 @@ export namespace Prisma {
     id: number
     name: number
     description: number
+    category: number
     price: number
     unit: number
     isActive: number
@@ -5895,6 +5898,7 @@ export namespace Prisma {
     id?: true
     name?: true
     description?: true
+    category?: true
     price?: true
     unit?: true
     isActive?: true
@@ -5905,6 +5909,7 @@ export namespace Prisma {
     id?: true
     name?: true
     description?: true
+    category?: true
     price?: true
     unit?: true
     isActive?: true
@@ -5915,6 +5920,7 @@ export namespace Prisma {
     id?: true
     name?: true
     description?: true
+    category?: true
     price?: true
     unit?: true
     isActive?: true
@@ -6012,6 +6018,7 @@ export namespace Prisma {
     id: number
     name: string
     description: string | null
+    category: string | null
     price: number
     unit: string
     isActive: boolean
@@ -6041,6 +6048,7 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     description?: boolean
+    category?: boolean
     price?: boolean
     unit?: boolean
     isActive?: boolean
@@ -6054,6 +6062,7 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     description?: boolean
+    category?: boolean
     price?: boolean
     unit?: boolean
     isActive?: boolean
@@ -6064,6 +6073,7 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     description?: boolean
+    category?: boolean
     price?: boolean
     unit?: boolean
     isActive?: boolean
@@ -6074,13 +6084,14 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     description?: boolean
+    category?: boolean
     price?: boolean
     unit?: boolean
     isActive?: boolean
     createdAt?: boolean
   }
 
-  export type ProductOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "description" | "price" | "unit" | "isActive" | "createdAt", ExtArgs["result"]["product"]>
+  export type ProductOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "description" | "category" | "price" | "unit" | "isActive" | "createdAt", ExtArgs["result"]["product"]>
   export type ProductInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     orderItems?: boolean | Product$orderItemsArgs<ExtArgs>
     productionEntries?: boolean | Product$productionEntriesArgs<ExtArgs>
@@ -6099,6 +6110,7 @@ export namespace Prisma {
       id: number
       name: string
       description: string | null
+      category: string | null
       price: number
       unit: string
       isActive: boolean
@@ -6531,6 +6543,7 @@ export namespace Prisma {
     readonly id: FieldRef<"Product", 'Int'>
     readonly name: FieldRef<"Product", 'String'>
     readonly description: FieldRef<"Product", 'String'>
+    readonly category: FieldRef<"Product", 'String'>
     readonly price: FieldRef<"Product", 'Float'>
     readonly unit: FieldRef<"Product", 'String'>
     readonly isActive: FieldRef<"Product", 'Boolean'>
@@ -14085,6 +14098,7 @@ export namespace Prisma {
     id: 'id',
     name: 'name',
     description: 'description',
+    category: 'category',
     price: 'price',
     unit: 'unit',
     isActive: 'isActive',
@@ -14630,6 +14644,7 @@ export namespace Prisma {
     id?: IntFilter<"Product"> | number
     name?: StringFilter<"Product"> | string
     description?: StringNullableFilter<"Product"> | string | null
+    category?: StringNullableFilter<"Product"> | string | null
     price?: FloatFilter<"Product"> | number
     unit?: StringFilter<"Product"> | string
     isActive?: BoolFilter<"Product"> | boolean
@@ -14642,6 +14657,7 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     description?: SortOrderInput | SortOrder
+    category?: SortOrderInput | SortOrder
     price?: SortOrder
     unit?: SortOrder
     isActive?: SortOrder
@@ -14657,6 +14673,7 @@ export namespace Prisma {
     NOT?: ProductWhereInput | ProductWhereInput[]
     name?: StringFilter<"Product"> | string
     description?: StringNullableFilter<"Product"> | string | null
+    category?: StringNullableFilter<"Product"> | string | null
     price?: FloatFilter<"Product"> | number
     unit?: StringFilter<"Product"> | string
     isActive?: BoolFilter<"Product"> | boolean
@@ -14669,6 +14686,7 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     description?: SortOrderInput | SortOrder
+    category?: SortOrderInput | SortOrder
     price?: SortOrder
     unit?: SortOrder
     isActive?: SortOrder
@@ -14687,6 +14705,7 @@ export namespace Prisma {
     id?: IntWithAggregatesFilter<"Product"> | number
     name?: StringWithAggregatesFilter<"Product"> | string
     description?: StringNullableWithAggregatesFilter<"Product"> | string | null
+    category?: StringNullableWithAggregatesFilter<"Product"> | string | null
     price?: FloatWithAggregatesFilter<"Product"> | number
     unit?: StringWithAggregatesFilter<"Product"> | string
     isActive?: BoolWithAggregatesFilter<"Product"> | boolean
@@ -15417,6 +15436,7 @@ export namespace Prisma {
   export type ProductCreateInput = {
     name: string
     description?: string | null
+    category?: string | null
     price: number
     unit: string
     isActive?: boolean
@@ -15429,6 +15449,7 @@ export namespace Prisma {
     id?: number
     name: string
     description?: string | null
+    category?: string | null
     price: number
     unit: string
     isActive?: boolean
@@ -15440,6 +15461,7 @@ export namespace Prisma {
   export type ProductUpdateInput = {
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
     unit?: StringFieldUpdateOperationsInput | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
@@ -15452,6 +15474,7 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
     unit?: StringFieldUpdateOperationsInput | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
@@ -15464,6 +15487,7 @@ export namespace Prisma {
     id?: number
     name: string
     description?: string | null
+    category?: string | null
     price: number
     unit: string
     isActive?: boolean
@@ -15473,6 +15497,7 @@ export namespace Prisma {
   export type ProductUpdateManyMutationInput = {
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
     unit?: StringFieldUpdateOperationsInput | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
@@ -15483,6 +15508,7 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
     unit?: StringFieldUpdateOperationsInput | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
@@ -16336,6 +16362,7 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     description?: SortOrder
+    category?: SortOrder
     price?: SortOrder
     unit?: SortOrder
     isActive?: SortOrder
@@ -16351,6 +16378,7 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     description?: SortOrder
+    category?: SortOrder
     price?: SortOrder
     unit?: SortOrder
     isActive?: SortOrder
@@ -16361,6 +16389,7 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     description?: SortOrder
+    category?: SortOrder
     price?: SortOrder
     unit?: SortOrder
     isActive?: SortOrder
@@ -19714,6 +19743,7 @@ export namespace Prisma {
   export type ProductCreateWithoutOrderItemsInput = {
     name: string
     description?: string | null
+    category?: string | null
     price: number
     unit: string
     isActive?: boolean
@@ -19725,6 +19755,7 @@ export namespace Prisma {
     id?: number
     name: string
     description?: string | null
+    category?: string | null
     price: number
     unit: string
     isActive?: boolean
@@ -19789,6 +19820,7 @@ export namespace Prisma {
   export type ProductUpdateWithoutOrderItemsInput = {
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
     unit?: StringFieldUpdateOperationsInput | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
@@ -19800,6 +19832,7 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
     unit?: StringFieldUpdateOperationsInput | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
@@ -20294,6 +20327,7 @@ export namespace Prisma {
   export type ProductCreateWithoutProductionEntriesInput = {
     name: string
     description?: string | null
+    category?: string | null
     price: number
     unit: string
     isActive?: boolean
@@ -20305,6 +20339,7 @@ export namespace Prisma {
     id?: number
     name: string
     description?: string | null
+    category?: string | null
     price: number
     unit: string
     isActive?: boolean
@@ -20373,6 +20408,7 @@ export namespace Prisma {
   export type ProductUpdateWithoutProductionEntriesInput = {
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
     unit?: StringFieldUpdateOperationsInput | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
@@ -20384,6 +20420,7 @@ export namespace Prisma {
     id?: IntFieldUpdateOperationsInput | number
     name?: StringFieldUpdateOperationsInput | string
     description?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: NullableStringFieldUpdateOperationsInput | string | null
     price?: FloatFieldUpdateOperationsInput | number
     unit?: StringFieldUpdateOperationsInput | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
